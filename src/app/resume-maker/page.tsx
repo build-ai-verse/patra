@@ -3,6 +3,7 @@ import Link from "next/link";
 import { KindLanding } from "@/components/site/KindLanding";
 import { getTemplate } from "@/lib/templates";
 import { FREE, fromPrice } from "@/lib/pricing";
+import { resumeFields, resumePresets } from "@/lib/resume-presets";
 
 export const metadata: Metadata = {
   title: `Resume Maker India - ATS-Friendly Resume Templates (PDF ${fromPrice("resume")})`,
@@ -73,6 +74,25 @@ export default function ResumeMakerPage() {
             <li>Add internships, hackathons, NSS/NCC and leadership roles.</li>
             <li>Mention tools and technologies you&apos;ve actually used.</li>
             <li>Keep it to a single page.</li>
+          </ul>
+          <h3>Ready-made resume samples (fully prefilled)</h3>
+          <p>Start from a recruiter-ready profile for your role and level, then replace the details with your own:</p>
+          <ul>
+            {resumeFields.map((f) => (
+              <li key={f.id}>
+                <strong>{f.label}</strong>:{" "}
+                {resumePresets
+                  .filter((p) => p.field === f.id)
+                  .map((p, i) => (
+                    <span key={p.id}>
+                      {i ? " · " : ""}
+                      <Link href={`/create/resume-classic?preset=${p.id}`}>
+                        {p.label} ({p.level === "entry" ? "entry level" : "experienced"})
+                      </Link>
+                    </span>
+                  ))}
+              </li>
+            ))}
           </ul>
           <h3>Use numbers to show impact</h3>
           <p>

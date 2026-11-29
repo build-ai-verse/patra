@@ -6,6 +6,7 @@ import type { BiodataData, DocumentPayload, ResumeData, TemplateId } from "@/lib
 import { getTemplate, templates } from "@/lib/templates";
 import { defaultPayload, sampleBiodata } from "@/lib/defaults";
 import { convertBiodata } from "@/lib/hindi";
+import { getResumePreset } from "@/lib/resume-presets";
 import { PreviewFrame } from "@/components/preview/PreviewFrame";
 import { BiodataForm } from "./BiodataForm";
 import { ResumeForm } from "./ResumeForm";
@@ -31,8 +32,16 @@ export function Editor({ templateId }: { templateId: TemplateId }) {
     const base = defaultPayload(templateId);
     let data = store.get<BiodataData | ResumeData>(draftKey) ?? base.data;
     const accent = store.get<string>(accentKey);
+    const params = new URLSearchParams(window.location.search);
+    // Links like /create/resume-classic?preset=se-python-entry open a ready-made resume profile.
+    const preset = t.kind === "resume" ? getResumePreset(params.get("preset")) : undefined;
+    if (preset) {
+      const saved = store.get<ResumeData>(draftKey);
+      const hasOwnDraft = saved && saved.name !== preset.data.name && JSON.stringify(saved) !== JSON.stringify(base.data);
+      if (!hasOwnDraft || confirm(`Replace your saved resume with the “${preset.label}” sample profile?`)) data = structuredClone(preset.data);
+    }
     // Links like /create/biodata-royal?lang=hi open the biodata in Hindi.
-    const wantLang = new URLSearchParams(window.location.search).get("lang");
+    const wantLang = params.get("lang");
     if (t.kind === "biodata" && (wantLang === "hi" || wantLang === "en")) {
       const bd = data as BiodataData;
       if ((bd.lang ?? "en") !== wantLang) data = convertBiodata(bd, wantLang, sampleBiodata);

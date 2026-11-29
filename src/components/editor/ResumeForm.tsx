@@ -6,6 +6,7 @@ import { PhotoInput } from "./PhotoInput";
 import { AiAutofill } from "./AiAutofill";
 import { features } from "@/config/site";
 import { AtsPanel } from "./AtsPanel";
+import { ResumePresetPicker } from "./ResumePresetPicker";
 import { AddBtn, Area, Card, DownIcon, Field, IconBtn, TrashIcon, UpIcon, move } from "./ui";
 
 type ListKey = "experience" | "education" | "projects";
@@ -44,6 +45,7 @@ export function ResumeForm({
 
   return (
     <div className="space-y-4">
+      <ResumePresetPicker data={data} onChange={onChange} />
       {features.aiAutofill ? <AiAutofill data={data} onChange={onChange} /> : null}
       <AtsPanel data={data} layout={showPhoto ? "two-column" : "single-column"} />
       <Card title="Personal details">

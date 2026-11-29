@@ -30,7 +30,7 @@ import { minPrice } from "@/lib/templates";
 /** Launch offer: downloads are free. Set false to show the normal price scene instead. */
 export const LAUNCH_OFFER = true;
 
-const C = {
+export const C = {
   maroon: "#7A1C3A",
   maroonDark: "#3F0E20",
   cream: "#FBF6EE",
@@ -63,7 +63,7 @@ const FONTS: [string, string, string, string][] = [
   ["MartelV", "martel-devanagari-700-normal", "700", "normal"],
 ];
 
-function useFonts() {
+export function useFonts() {
   const [handle] = useState(() => delayRender("fonts"));
   useEffect(() => {
     Promise.all(
@@ -75,7 +75,7 @@ function useFonts() {
   }, [handle]);
 }
 
-const rootVars = {
+export const rootVars = {
   "--font-poppins": "PoppinsV",
   "--font-playfair": "PlayfairV",
   "--font-cormorant": "CormorantV",
@@ -84,7 +84,7 @@ const rootVars = {
   fontFamily: "PoppinsV, HindV, sans-serif",
 } as CSSProperties;
 
-const display: CSSProperties = { fontFamily: "PlayfairV, MartelV, serif", fontWeight: 700 };
+export const display: CSSProperties = { fontFamily: "PlayfairV, MartelV, serif", fontWeight: 700 };
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -94,13 +94,13 @@ function useLandscape() {
   return width > height;
 }
 
-function useSpring(delay = 0, damping = 14) {
+export function useSpring(delay = 0, damping = 14) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return spring({ frame: frame - delay, fps, config: { damping, stiffness: 120, mass: 0.8 } });
 }
 
-function Pop({ delay = 0, children, style }: { delay?: number; children: ReactNode; style?: CSSProperties }) {
+export function Pop({ delay = 0, children, style }: { delay?: number; children: ReactNode; style?: CSSProperties }) {
   const s = useSpring(delay);
   return (
     <div style={{ transform: `translateY(${(1 - s) * 60}px) scale(${0.85 + 0.15 * s})`, opacity: s, ...style }}>
@@ -109,7 +109,7 @@ function Pop({ delay = 0, children, style }: { delay?: number; children: ReactNo
   );
 }
 
-function Doc({ doc, width }: { doc: DocumentPayload; width: number }) {
+export function Doc({ doc, width }: { doc: DocumentPayload; width: number }) {
   const k = width / 595;
   return (
     <div style={{ width, height: 842 * k, overflow: "hidden", borderRadius: 10, background: "#fff" }}>
@@ -121,7 +121,7 @@ function Doc({ doc, width }: { doc: DocumentPayload; width: number }) {
 }
 
 /** A document on a cream "card", like a phone/printout. */
-function DocCard({ doc, width, style }: { doc: DocumentPayload; width: number; style?: CSSProperties }) {
+export function DocCard({ doc, width, style }: { doc: DocumentPayload; width: number; style?: CSSProperties }) {
   return (
     <div
       style={{
@@ -138,7 +138,7 @@ function DocCard({ doc, width, style }: { doc: DocumentPayload; width: number; s
   );
 }
 
-function Background() {
+export function Background() {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: `linear-gradient(160deg, ${C.maroon} 0%, ${C.maroonDark} 100%)` }}>
@@ -201,7 +201,7 @@ function Caption({ children, top = 170 }: { children: ReactNode; top?: number })
   );
 }
 
-function Chip({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+export function Chip({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
     <div
       style={{
@@ -222,7 +222,7 @@ function Chip({ children, style }: { children: ReactNode; style?: CSSProperties 
 }
 
 /** Fade the whole scene in/out for smooth cuts. */
-function SceneFade({ duration, children }: { duration: number; children: ReactNode }) {
+export function SceneFade({ duration, children }: { duration: number; children: ReactNode }) {
   const frame = useCurrentFrame();
   const opacity = interpolate(frame, [0, 8, duration - 10, duration], [0, 1, 1, 0], {
     extrapolateLeft: "clamp",
@@ -643,7 +643,7 @@ export function Logo({ size }: { size: number }) {
   );
 }
 
-const siteHost = site.url.replace(/^https?:\/\//, "");
+export const siteHost = site.url.replace(/^https?:\/\//, "");
 
 function Cta() {
   const L = useLandscape();

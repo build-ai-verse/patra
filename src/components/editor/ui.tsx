@@ -10,6 +10,7 @@ export function Field({
   type = "text",
   list,
   className = "",
+  sample = false,
 }: {
   label: string;
   value: string;
@@ -18,20 +19,24 @@ export function Field({
   type?: string;
   list?: string;
   className?: string;
+  /** Still holds sample text: highlighted, and selected on focus so typing replaces it. */
+  sample?: boolean;
 }) {
   const id = useId();
   return (
     <div className={className}>
       <label htmlFor={id} className="label">
         {label}
+        {sample ? <SampleTag /> : null}
       </label>
       <input
         id={id}
         type={type}
-        className="field"
+        className={`field ${sample ? sampleCls : ""}`}
         value={value}
         placeholder={placeholder}
         list={list}
+        onFocus={(e) => sample && e.target.select()}
         onChange={(e) => onChange(e.target.value)}
       />
     </div>
@@ -45,6 +50,7 @@ export function Area({
   placeholder,
   rows = 3,
   hint,
+  sample = false,
 }: {
   label: string;
   value: string;
@@ -52,17 +58,19 @@ export function Area({
   placeholder?: string;
   rows?: number;
   hint?: string;
+  sample?: boolean;
 }) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="label">
         {label}
+        {sample ? <SampleTag /> : null}
       </label>
       <textarea
         id={id}
         rows={rows}
-        className="field resize-y leading-relaxed"
+        className={`field resize-y leading-relaxed ${sample ? sampleCls : ""}`}
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
@@ -71,6 +79,14 @@ export function Area({
     </div>
   );
 }
+
+const sampleCls = "!border-amber-300 !bg-amber-50/70 text-ink-soft";
+
+const SampleTag = () => (
+  <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-amber-800" title="This is sample text. Replace it with your own.">
+    sample
+  </span>
+);
 
 export function Card({
   title,

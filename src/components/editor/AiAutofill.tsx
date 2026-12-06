@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ResumeData } from "@/lib/templates";
 import { uid } from "@/lib/defaults";
 import { ACCEPTED_RESUME_TYPES, extractResumeText } from "@/lib/extract-text";
-import { IMPORT_KEY } from "@/components/ats/AtsChecker";
-import { Card } from "./ui";
 
 interface AiResume {
   name: string;
@@ -42,32 +40,21 @@ const toResumeData = (r: AiResume, photo: string | null): ResumeData => ({
   certifications: r.certifications.join("\n"),
 });
 
-export function AiAutofill({ data, onChange }: { data: ResumeData; onChange: (d: ResumeData) => void }) {
+/** Paste or upload an old resume; AI turns it into structured resume data. */
+export function AiImport({
+  photo,
+  initialText = "",
+  onFilled,
+}: {
+  photo: string | null;
+  initialText?: string;
+  onFilled: (d: ResumeData) => void;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [polish, setPolish] = useState(true);
   const [busy, setBusy] = useState<"" | "reading" | "ai">("");
   const [err, setErr] = useState("");
-  const [undo, setUndo] = useState<ResumeData | null>(null);
-  const [open, setOpen] = useState(false);
-
-  // Text handed over from the ATS checker ("Import with AI").
-  useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has("import")) return;
-    try {
-      const t = sessionStorage.getItem(IMPORT_KEY);
-      if (t) {
-        sessionStorage.removeItem(IMPORT_KEY);
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time handoff from sessionStorage
-        setText(t);
-        setOpen(true);
-        setTimeout(() => boxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   async function onFile(f: File) {
     setErr("");
@@ -83,7 +70,7 @@ export function AiAutofill({ data, onChange }: { data: ResumeData; onChange: (d:
 
   async function run() {
     setErr("");
-    if (text.trim().length < 40) return setErr("Paste your resume, LinkedIn profile or notes first (or upload a file).");
+    if (text.trim().length < 40) return setErr("Upload your resume file, or paste its text (or your LinkedIn profile) first.");
     setBusy("ai");
     try {
       const res = await fetch("/api/autofill", {
@@ -93,8 +80,7 @@ export function AiAutofill({ data, onChange }: { data: ResumeData; onChange: (d:
       });
       const j = (await res.json().catch(() => ({}))) as { resume?: AiResume; error?: string };
       if (!res.ok || !j.resume) throw new Error(j.error ?? "AI auto-fill failed. Please try again.");
-      setUndo(data);
-      onChange(toResumeData(j.resume, data.photo));
+      onFilled(toResumeData(j.resume, photo));
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -103,75 +89,52 @@ export function AiAutofill({ data, onChange }: { data: ResumeData; onChange: (d:
   }
 
   return (
-    <div ref={boxRef}>
-      <Card
-        key={open ? "open" : "closed"}
-        defaultOpen={open}
-        title={
-          <span className="flex items-center gap-2">
-            ✨ AI auto-fill
-            <span className="rounded-full bg-marigold-300/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand-800">Free</span>
-          </span>
-        }
+    <div className="space-y-3">
+      <button
+        type="button"
+        onClick={() => fileRef.current?.click()}
+        disabled={!!busy}
+        className="flex w-full flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-brand-200 bg-brand-50/40 px-4 py-6 text-center transition hover:border-brand-400 hover:bg-brand-50"
       >
-        <p className="text-xs text-ink-soft">
-          Paste your old resume, LinkedIn profile or rough notes, or upload a PDF/DOCX. AI fills every field below in seconds.
-        </p>
-        <textarea
-          className="field min-h-36 resize-y text-xs leading-relaxed"
-          placeholder={"e.g. Rahul Verma, software engineer at Flipkart since 2022. Before that TCS Pune 2020-22, built Node APIs…\nB.Tech CSE VIT 2020, 8.7 CGPA. Skills: React, Node, AWS…"}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          aria-label="Text for AI auto-fill"
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={() => fileRef.current?.click()} className="btn-ghost px-3.5 py-1.5 text-xs" disabled={!!busy}>
-            {busy === "reading" ? "Reading file…" : "📄 Upload existing resume"}
-          </button>
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-soft">
-            <input type="checkbox" checked={polish} onChange={(e) => setPolish(e.target.checked)} className="h-4 w-4 accent-brand-700" />
-            Polish wording with action verbs
-          </label>
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept={ACCEPTED_RESUME_TYPES}
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (f) onFile(f);
-          }}
-        />
-        {err ? <p className="text-xs text-red-600">{err}</p> : null}
-        <div className="flex gap-2">
-          <button type="button" onClick={run} disabled={!!busy} className="btn-primary flex-1">
-            {busy === "ai" ? (
-              <>
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Filling your resume…
-              </>
-            ) : (
-              "✨ Auto-fill with AI"
-            )}
-          </button>
-          {undo ? (
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={() => {
-                onChange(undo);
-                setUndo(null);
-              }}
-            >
-              Undo
-            </button>
-          ) : null}
-        </div>
-        <p className="text-[10px] leading-snug text-ink-soft/80">
-          Your text is sent to our AI provider only to fill this form. AI never invents facts, but always review the result before downloading.
-        </p>
-      </Card>
+        <span className="text-2xl" aria-hidden="true">📄</span>
+        <span className="text-sm font-semibold text-brand-700">{busy === "reading" ? "Reading file…" : text ? "✓ Text added · upload a different file" : "Upload your resume (PDF or Word)"}</span>
+        <span className="text-[11px] text-ink-soft">or paste the text below</span>
+      </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept={ACCEPTED_RESUME_TYPES}
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) onFile(f);
+        }}
+      />
+      <textarea
+        className="field min-h-28 resize-y text-xs leading-relaxed"
+        placeholder={"Paste your old resume, LinkedIn profile or rough notes…\ne.g. Rahul Verma, software engineer at Flipkart since 2022. B.Tech CSE VIT 2020, 8.7 CGPA. Skills: React, Node, AWS…"}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        aria-label="Resume text for AI auto-fill"
+      />
+      <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-soft">
+        <input type="checkbox" checked={polish} onChange={(e) => setPolish(e.target.checked)} className="h-4 w-4 accent-brand-700" />
+        Also improve the wording (strong action verbs)
+      </label>
+      {err ? <p className="text-xs text-red-600">{err}</p> : null}
+      <button type="button" onClick={run} disabled={!!busy} className="btn-primary w-full">
+        {busy === "ai" ? (
+          <>
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Filling your resume…
+          </>
+        ) : (
+          "✨ Fill my resume with AI"
+        )}
+      </button>
+      <p className="text-[10px] leading-snug text-ink-soft/80">
+        Your text is sent to our AI provider only to fill this form. AI never invents facts, but always review the result before downloading.
+      </p>
     </div>
   );
 }

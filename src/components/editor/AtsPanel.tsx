@@ -30,7 +30,7 @@ export function AtsPanel({ data, layout }: { data: ResumeData; layout: "single-c
       defaultOpen={false}
       title={
         <span className="flex items-center gap-2">
-          🎯 ATS score
+          🎯 Final check: ATS score
           <span className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${color}`}>{result.score}/100</span>
         </span>
       }

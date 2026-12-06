@@ -7,7 +7,7 @@
  *
  *   node scripts/make-audio.mjs
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const SR = 44100;
@@ -532,3 +532,476 @@ function stamp() {
 
 musicLofi();
 stamp();
+
+/* ---------------------------------------------------------------- */
+/* Music #4: uplifting "product walkthrough", 120 BPM, D major.     */
+/* 1 bar = 2 s = 60 frames at 30 fps. 55 bars = 110 s, matching     */
+/* src/walkthrough/Walkthrough.tsx scene-by-scene:                  */
+/*   0-3 hook (tension) · 4-9 build · 10-23 groove · 24-30 payment  */
+/*   suspense · 31-45 release (payment success) · 46-49 soft recap  */
+/*   · 50-54 finale · ring-out.                                     */
+/* ---------------------------------------------------------------- */
+function musicWalkthrough() {
+  const BPM = 120;
+  const beat = 60 / BPM;
+  const bar = beat * 4;
+  const BARS = 55;
+  const len = BARS * bar + 4;
+  const mix = buf(len);
+  const drums = buf(len);
+  const chordsB = buf(len);
+  const arp = buf(len);
+  const lead = buf(len);
+  const bass = buf(len);
+  const pads = buf(len);
+
+  const CH = {
+    D: { root: 38, tri: [62, 66, 69] },
+    A: { root: 45, tri: [61, 64, 69] },
+    Bm: { root: 47, tri: [62, 66, 71] },
+    G: { root: 43, tri: [62, 67, 71] },
+    Em: { root: 40, tri: [64, 67, 71] },
+  };
+  const MAIN = ["D", "A", "Bm", "G"];
+  const INTRO = ["Bm", "G", "D", "A"];
+  const TENSION = ["Bm", "G", "Em", "A", "Bm", "G", "A"];
+  const section = (b) =>
+    b <= 2 ? "intro" : b === 3 ? "rise" : b <= 9 ? "build" : b <= 23 ? "main" : b <= 29 ? "tension" : b === 30 ? "rise" : b <= 45 ? "main" : b <= 49 ? "soft" : "finale";
+  const chordOf = (b) => (b <= 3 ? INTRO[b] : b >= 24 && b <= 30 ? TENSION[b - 24] : MAIN[(b - 4) % 4]);
+
+  const penta = [74, 76, 78, 81, 83, 86, 88];
+  const motifA = [2, null, 3, 2, 1, null, 0, 1, 2, null, 4, 3, 2, null, null, null];
+  const motifB = [4, null, 5, 4, 3, null, 2, 3, 4, null, 6, 5, 4, null, 3, null];
+
+  for (let b = 0; b < BARS; b++) {
+    const t0 = b * bar;
+    const sec = section(b);
+    const { root, tri } = CH[chordOf(b)];
+    const full = sec === "main" || sec === "finale";
+
+    // Pads everywhere (warmer and quieter in the groove)
+    add(pads, pad(tri.map((n) => n - 12), bar + 0.05), t0, sec === "intro" || sec === "tension" || sec === "soft" ? 0.75 : 0.45);
+
+    // Piano/e-piano chords
+    if (sec !== "intro") {
+      add(chordsB, keys(tri, beat * 1.8), t0, full ? 0.55 : 0.45);
+      add(chordsB, keys(tri, beat * 1.6), t0 + beat * 2, full ? 0.4 : 0.32);
+    } else {
+      // Sparse single piano notes over the hook
+      add(chordsB, keys([tri[2] + 12], beat * 2), t0, 0.35);
+      add(chordsB, keys([tri[1] + 12], beat * 2), t0 + beat * 2, 0.25);
+    }
+
+    // Arpeggio (16ths in the groove, 8ths in build/soft/tension)
+    if (sec !== "intro") {
+      const tones = [tri[0], tri[1], tri[2], tri[0] + 12, tri[1] + 12, tri[2] + 12];
+      const order = [0, 2, 1, 3, 2, 4, 3, 5, 4, 3, 2, 4, 3, 2, 1, 2];
+      const step = full ? 1 : 2;
+      for (let s = 0; s < 16; s += step) {
+        const t = t0 + (s * beat) / 4;
+        const ramp = sec === "tension" ? 0.5 + ((b - 24) / 6) * 0.5 : 1;
+        add(arp, pluck(midi(tones[order[s]] + 12), 0.5, { decay: 0.994, bright: 0.72 }), t, (s % 4 === 0 ? 0.42 : 0.26) * ramp);
+      }
+    }
+
+    // Drums
+    for (let s = 0; s < 16; s++) {
+      const t = t0 + (s * beat) / 4;
+      if (sec === "intro") {
+        if (s % 4 === 0) add(drums, hat(0.03), t, 0.35); // clock-tick feel under the hook
+        continue;
+      }
+      if (sec === "rise") {
+        // snare roll building up into the downbeat
+        const dens = s < 8 ? 4 : s < 12 ? 2 : 1;
+        if (s % dens === 0) add(drums, snare(0.15), t, 0.12 + (s / 16) * 0.5);
+        continue;
+      }
+      if (full) {
+        if (s % 4 === 0) add(drums, kick(), t, 0.95);
+        if (s === 4 || s === 12) add(drums, clap(), t, 0.5);
+        if (s % 4 === 2) add(drums, hat(), t, 0.3);
+        else if (s % 2 === 1) add(drums, hat(0.03), t, 0.12);
+        if (sec === "finale" && s === 14) add(drums, clap(), t, 0.25);
+      } else if (sec === "build") {
+        if (s === 0 || s === 8) add(drums, kick(), t, 0.85);
+        if (s % 4 === 2) add(drums, hat(), t, 0.22);
+        if (b >= 8 && (s === 4 || s === 12)) add(drums, clap(), t, 0.35);
+      } else if (sec === "tension") {
+        // heartbeat kick (1 and the "and" of 1) + ticking 8ths
+        if (s === 0 || s === 3) add(drums, kick(), t, s === 0 ? 0.75 : 0.5);
+        if (s % 2 === 0) add(drums, hat(0.03), t, 0.18 + ((b - 24) / 6) * 0.1);
+      } else if (sec === "soft") {
+        if (s % 4 === 2) add(drums, hat(), t, 0.15);
+        if (s === 0) add(drums, kick(), t, 0.4);
+      }
+    }
+    // Cymbal-ish wash on big downbeats (after a rise)
+    if (b === 4 || b === 31 || b === 50) {
+      const wash = buf(2.5);
+      for (let i = 0; i < wash.length; i++) wash[i] = noise() * Math.exp((-i / SR) * 1.6);
+      highpass(wash, 6000);
+      add(drums, wash, t0, 0.35);
+      add(drums, kick(0.6), t0, 1);
+    }
+
+    // Bass
+    if (sec !== "intro" && sec !== "rise") {
+      const pattern = full
+        ? [[0, root], [0.75, root], [1.5, root + 12], [2, root], [2.75, root], [3.5, root + 7]]
+        : sec === "tension"
+          ? [[0, root], [0.5, root], [1, root], [1.5, root], [2, root], [2.5, root], [3, root], [3.5, root]]
+          : [[0, root], [2, root], [3.5, root + 7]];
+      for (const [p, n] of pattern) add(bass, pluck(midi(n), beat * (sec === "tension" ? 0.45 : 1.1), { decay: 0.993, bright: 0.18 }), t0 + p * beat, sec === "tension" ? 0.6 : 0.85);
+    }
+
+    // Lead melody in the groove / finale
+    if (full && b !== 10 && b !== 31) {
+      const phrase = Math.floor(b / 2) % 4;
+      const motif = phrase === 3 ? motifB : motifA;
+      const half = b % 2;
+      const lift = sec === "finale" ? 12 : 0;
+      for (let s = 0; s < 8; s++) {
+        const deg = motif[half * 8 + s];
+        if (deg == null) continue;
+        const t = t0 + (s * beat) / 2;
+        add(lead, pluck(midi(penta[deg] + lift - (b >= 31 && b < 46 ? 0 : 0)), 0.9, { decay: 0.997, bright: 0.6 }), t, 0.45);
+        if (s === 0) add(lead, pluck(midi(penta[deg] + 12 + lift), 0.5, { decay: 0.995, bright: 0.7 }), t, 0.12);
+      }
+    }
+  }
+
+  // Rising noise sweeps into the brand reveal, payment success and finale
+  for (const b of [3, 30, 49]) {
+    const sw = buf(bar);
+    for (let i = 0; i < sw.length; i++) {
+      const t = i / SR;
+      sw[i] = noise() * (t / bar) ** 2;
+    }
+    lowpass(sw, (t) => 200 + 7000 * (t / bar) ** 2);
+    add(mix, sw, b * bar, 0.35);
+  }
+
+  add(mix, drums, 0, 0.85);
+  add(mix, bass, 0, 0.85);
+  add(mix, chordsB, 0, 0.6);
+  add(mix, arp, 0, 0.5);
+  add(mix, lead, 0, 0.7);
+  add(mix, pads, 0, 0.3);
+  // Final ring-out: D major add9
+  add(mix, pad([50, 57, 62, 66, 69, 76], 3.5), BARS * bar, 0.6);
+  add(mix, keys([62, 66, 69, 74, 76], 3.5), BARS * bar, 0.6);
+  add(mix, pluck(midi(86), 3, { decay: 0.999, bright: 0.6 }), BARS * bar, 0.4);
+  writeWav("music-walkthrough.wav", mix, { peak: 0.8 });
+}
+
+/** Soft mouse click. */
+function click() {
+  const out = buf(0.06);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    out[i] = noise() * Math.exp(-t * 400) * 0.8 + Math.sin(2 * Math.PI * 2400 * t) * Math.exp(-t * 300) * 0.5;
+  }
+  highpass(out, 1200);
+  writeWav("sfx-click.wav", out, { peak: 0.55 });
+}
+
+/** 4 s of light, irregular keyboard typing (play it for as long as the typing lasts). */
+function typingBed() {
+  const out = buf(4);
+  let t = 0.01;
+  while (t < 3.9) {
+    const k = buf(0.035);
+    const f = 1800 + rnd() * 1600;
+    for (let i = 0; i < k.length; i++) {
+      const tt = i / SR;
+      k[i] = noise() * Math.exp(-tt * 260) * 0.7 + Math.sin(2 * Math.PI * f * tt) * Math.exp(-tt * 500) * 0.3;
+    }
+    highpass(k, 1500);
+    add(out, k, t, 0.6 + rnd() * 0.4);
+    t += 0.07 + rnd() * 0.06;
+  }
+  writeWav("sfx-typing.wav", out, { peak: 0.5 });
+}
+
+/** Payment success: warm rising chime (like a "ka-ching" without the cash register). */
+function paySuccess() {
+  const out = buf(2.2);
+  [[74, 0], [78, 0.08], [81, 0.16], [86, 0.26]].forEach(([n, at], i) => {
+    const b = buf(1.9);
+    const f = midi(n);
+    for (let j = 0; j < b.length; j++) {
+      const t = j / SR;
+      b[j] = (Math.sin(2 * Math.PI * f * t) + 0.4 * Math.sin(2 * Math.PI * f * 2.76 * t) * Math.exp(-t * 4) + 0.2 * Math.sin(2 * Math.PI * f * 5.4 * t) * Math.exp(-t * 7)) * Math.exp(-t * 2.2) * Math.min(1, t * 300);
+    }
+    add(out, b, at, 0.9 - i * 0.1);
+  });
+  [88, 91, 93, 95, 98].forEach((n, i) => add(out, pluck(midi(n), 0.8, { decay: 0.996, bright: 0.8 }), 0.32 + i * 0.03, 0.25));
+  writeWav("sfx-pay-success.wav", out, { peak: 0.75 });
+}
+
+/** New email / notification: two quick soft tones. */
+function notify() {
+  const out = buf(0.9);
+  [[79, 0], [86, 0.11]].forEach(([n, at]) => {
+    const b = buf(0.7);
+    const f = midi(n);
+    for (let j = 0; j < b.length; j++) {
+      const t = j / SR;
+      b[j] = (Math.sin(2 * Math.PI * f * t) + 0.25 * Math.sin(2 * Math.PI * f * 2 * t)) * Math.exp(-t * 6) * Math.min(1, t * 500);
+    }
+    add(out, b, at, 0.8);
+  });
+  writeWav("sfx-notify.wav", out, { peak: 0.6 });
+}
+
+musicWalkthrough();
+click();
+typingBed();
+paySuccess();
+notify();
+
+/* ---------------------------------------------------------------- */
+/* Short #5 (Golu cartoon skit): "electro-desi bounce", 120 BPM,    */
+/* D minor. 1 beat = 0.5 s = 15 frames, so every costume change     */
+/* (every 90 frames) lands on a beat. Sections follow GoluSkit.tsx: */
+/*   0-2.7 s walk-in (tick-tock) · 2.7-4 shock (drone only) ·       */
+/*   4-7 phone (riser + snare roll) · 7-16 drop (ITI / EE / B.Com)  */
+/*   · 16-20 premium AI (bigger) · 20-23.5 price break (stabs) ·    */
+/*   23.5-26.5 hired (full) · 26.5-29.5 outro · ring-out.           */
+/* ---------------------------------------------------------------- */
+function musicGolu() {
+  const beat = 0.5;
+  const step = beat / 4;
+  const END = 29.5;
+  const len = END + 2;
+  const drums = buf(len);
+  const bass = buf(len);
+  const stabs = buf(len);
+  const riff = buf(len);
+  const fx = buf(len);
+  // Dm | C | Bb | C, one chord per bar (2 s)
+  const prog = [
+    [38, 62, 65, 69],
+    [36, 60, 64, 67],
+    [34, 62, 65, 70],
+    [36, 60, 64, 67],
+  ];
+  const motif = [74, null, 77, 74, 79, null, 77, 74, 72, null, 74, null, 77, 79, 81, null];
+  const sec = (t) =>
+    t < 2.7 ? "walk" : t < 4 ? "shock" : t < 7 ? "build" : t < 16 ? "drop" : t < 20 ? "premium" : t < 23.5 ? "break" : t < 26.5 ? "hired" : t < END ? "outro" : "end";
+
+  for (let s = 0; s * step < END; s++) {
+    const t = s * step;
+    const S = sec(t);
+    const i16 = s % 16;
+    const ch = prog[Math.floor(t / 2) % 4];
+    if (S === "walk") {
+      // clock tick-tock on every beat + a bouncy "walking" bass
+      if (i16 % 4 === 0) add(drums, dayan(i16 % 8 === 0 ? 1400 : 1050, 0.12), t, 0.35);
+      if (i16 % 4 === 0 && t < 1.6) add(bass, pluck(midi([38, 41, 45, 41][(s / 4) % 4]), 0.4, { decay: 0.99, bright: 0.25 }), t, 0.7);
+    }
+    if (S === "build") {
+      // snare roll that speeds up into the drop
+      const dens = t < 5.5 ? 4 : t < 6.5 ? 2 : 1;
+      if (s % dens === 0) add(drums, snare(0.12), t, 0.2 + 0.35 * ((t - 4) / 3));
+      if (i16 % 4 === 0) add(drums, kick(), t, 0.5);
+    }
+    const groove = S === "drop" || S === "premium" || S === "hired" || S === "outro";
+    if (groove) {
+      if (i16 % 4 === 0) add(drums, kick(), t, 0.95);
+      if (i16 === 4 || i16 === 12) add(drums, clap(), t, S === "hired" ? 0.6 : 0.45);
+      if (S === "hired" && (i16 === 14 || i16 === 15)) add(drums, clap(0.12), t, 0.3);
+      // dhol: bayan on 1 and the "and" of 3, dayan on the off-16ths
+      if (i16 === 0 || i16 === 10) add(drums, bayan(), t, 0.55);
+      if (i16 % 4 === 2) add(drums, dayan(640), t, 0.25);
+      if (i16 % 2 === 1) add(drums, shaker(), t, 0.12);
+      // bouncy bass
+      if ([0, 3, 6, 8, 11, 14].includes(i16)) add(bass, pluck(midi(ch[0] + (i16 === 14 ? 12 : 0)), 0.45, { decay: 0.992, bright: 0.2 }), t, S === "premium" ? 1.1 : 0.9);
+      // offbeat chord stabs
+      if (i16 % 4 === 2) add(stabs, keys(ch.slice(1), 0.22), t, 0.45);
+      // tumbi-style riff (octave up in the premium section)
+      const n = motif[i16];
+      if (n != null && S !== "outro") add(riff, pluck(midi(n + (S === "premium" ? 12 : 0)), 0.5, { decay: 0.985, bright: 0.85 }), t, 0.42);
+      if (n != null && S === "outro" && i16 < 8) add(riff, pluck(midi(n), 0.5, { decay: 0.985, bright: 0.85 }), t, 0.3);
+    }
+    if (S === "break") {
+      // price reveal: big stabs on 1 and 3, half-time kick
+      if (i16 === 0 || i16 === 8) add(stabs, keys(ch.slice(1), 0.6), t, 0.7);
+      if (i16 === 0) add(drums, kick(), t, 0.8);
+      if (i16 % 2 === 0) add(drums, hat(), t, 0.1);
+    }
+  }
+  // Drone under the walk + shock + build
+  add(fx, pad([50, 57, 62], 7.2), 0, 0.35);
+  // Riser into the drop (noise swept up)
+  const riser = buf(3);
+  for (let i = 0; i < riser.length; i++) riser[i] = noise() * (i / riser.length) ** 2;
+  highpass(riser, 1200);
+  add(fx, riser, 4, 0.5);
+  // Shimmer pad over the premium section
+  add(fx, pad([62, 69, 74, 77], 4), 16, 0.4);
+  // Final chord
+  add(fx, keys([62, 65, 69, 74, 77], 2), END, 0.7);
+  add(fx, pluck(midi(86), 1.5, { decay: 0.997, bright: 0.8 }), END, 0.4);
+
+  const mix = buf(len);
+  add(mix, drums, 0, 0.85);
+  add(mix, bass, 0, 0.75);
+  add(mix, stabs, 0, 0.5);
+  add(mix, riff, 0, 0.5);
+  add(mix, fx, 0, 0.6);
+  writeWav("music-golu-bounce.wav", mix, { peak: 0.8 });
+}
+
+/** Cartoon spring "boing" (shock / jump). */
+function boing() {
+  const out = buf(0.7);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    const f = 220 + 260 * t + 120 * Math.sin(2 * Math.PI * 14 * t) * Math.exp(-t * 3);
+    ph += (2 * Math.PI * f) / SR;
+    out[i] = (Math.sin(ph) + 0.3 * Math.sin(2 * ph)) * Math.exp(-t * 4) * Math.min(1, t * 400);
+  }
+  writeWav("sfx-boing.wav", out, { peak: 0.7 });
+}
+
+/** Costume-change "poof": soft noise puff + low thump. */
+function poof() {
+  const out = buf(0.5);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    out[i] = noise() * Math.exp(-t * 9) * Math.min(1, t * 80) * 0.8 + Math.sin(2 * Math.PI * (80 + 60 * Math.exp(-t * 20)) * t) * Math.exp(-t * 14);
+  }
+  lowpass(out, (t) => 4000 * Math.exp(-t * 4) + 300);
+  writeWav("sfx-poof.wav", out, { peak: 0.75 });
+}
+
+/** Cash register "ka-ching" for the ₹5 price. */
+function kaching() {
+  const out = buf(1.2);
+  // "ka": drawer clunk
+  for (let i = 0; i < 0.08 * SR; i++) {
+    const t = i / SR;
+    out[i] += noise() * Math.exp(-t * 60) * 0.6 + Math.sin(2 * Math.PI * 150 * t) * Math.exp(-t * 40);
+  }
+  // "ching": metallic bell partials
+  const b = buf(1.1);
+  for (let i = 0; i < b.length; i++) {
+    const t = i / SR;
+    let v = 0;
+    for (const [f, a, d] of [[2100, 1, 3], [3150, 0.7, 4], [4420, 0.5, 5], [5600, 0.35, 7], [2640, 0.6, 3.5]]) v += a * Math.sin(2 * Math.PI * f * t) * Math.exp(-t * d);
+    b[i] = v * Math.min(1, t * 2000);
+  }
+  add(out, b, 0.1, 0.5);
+  writeWav("sfx-kaching.wav", out, { peak: 0.75 });
+}
+
+/** Electric spark "zap" for the ITI / Electrical costumes. */
+function zap() {
+  const out = buf(0.45);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    ph += (2 * Math.PI * 110) / SR;
+    const saw = (ph / Math.PI) % 2 - 1;
+    const crackle = rnd() < 0.02 ? noise() * 2 : 0;
+    out[i] = (saw * 0.4 + crackle + noise() * 0.3) * Math.exp(-t * 7) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 30 * t));
+  }
+  highpass(out, 300);
+  writeWav("sfx-zap.wav", out, { peak: 0.6 });
+}
+
+/** Slide whistle down (coin falling). */
+function slide() {
+  const out = buf(0.6);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    const f = 1500 * Math.exp(-t * 2.6) + 300;
+    ph += (2 * Math.PI * f * (1 + 0.01 * Math.sin(2 * Math.PI * 6 * t))) / SR;
+    out[i] = Math.sin(ph) * Math.min(1, t * 50) * Math.min(1, (0.6 - t) * 20);
+  }
+  writeWav("sfx-slide.wav", out, { peak: 0.5 });
+}
+
+/** Soft footstep. */
+function step() {
+  const out = buf(0.12);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    out[i] = Math.sin(2 * Math.PI * (120 + 80 * Math.exp(-t * 60)) * t) * Math.exp(-t * 45) + noise() * Math.exp(-t * 120) * 0.3;
+  }
+  lowpass(out, 1500);
+  writeWav("sfx-step.wav", out, { peak: 0.5 });
+}
+
+/**
+ * Babble voice ("Simlish"-style, no real words) for Golu and the off-screen HR, synthesized with
+ * a harmonic source shaped by vowel formants. Timings come from src/shorts/golu-voice.json, the same
+ * file GoluSkit.tsx uses for lip-sync, so mouth and sound always match.
+ */
+function voiceGolu() {
+  const spec = JSON.parse(readFileSync(path.resolve(process.cwd(), "src", "shorts", "golu-voice.json"), "utf8"));
+  const FPS = 30;
+  const sylSec = spec.sylFrames / FPS;
+  const out = buf(31);
+  const VOWELS = [
+    [730, 1090, 2440], // a
+    [530, 1840, 2480], // e
+    [300, 2200, 2900], // i
+    [570, 840, 2410], // o
+    [440, 1020, 2240], // u (schwa-ish)
+  ];
+  const MOOD = {
+    stern: { f0: 128, contour: (k, n) => 1.08 - 0.18 * (k / n) },
+    warm: { f0: 145, contour: (k, n) => 1 + 0.25 * (k / n) },
+    scared: { f0: 330, contour: (k) => 1 + 0.12 * Math.sin(k * 2.3) },
+    happy: { f0: 290, contour: (k, n) => 0.95 + 0.3 * (k / n) },
+    proud: { f0: 280, contour: (k, n) => 1 + 0.15 * Math.sin((Math.PI * k) / n) },
+    excited: { f0: 320, contour: (k, n) => 1 + 0.35 * (k / n) },
+  };
+  for (const line of spec.lines) {
+    const m = MOOD[line.mood] ?? MOOD.happy;
+    for (let k = 0; k < line.syl; k++) {
+      const at = line.at / FPS + k * sylSec;
+      const [F1, F2, F3] = VOWELS[Math.floor(rnd() * VOWELS.length)];
+      const base = m.f0 * m.contour(k, line.syl) * (0.96 + rnd() * 0.08);
+      const dur = sylSec * (k === line.syl - 1 ? 1.5 : 0.92);
+      const syl = buf(dur);
+      const nh = Math.floor(4500 / base);
+      const weight = (f) => Math.exp(-(((f - F1) / 110) ** 2)) + 0.7 * Math.exp(-(((f - F2) / 160) ** 2)) + 0.25 * Math.exp(-(((f - F3) / 220) ** 2)) + 0.04;
+      const w = Array.from({ length: nh }, (_, h) => weight((h + 1) * base) / Math.sqrt(h + 1));
+      let ph = 0;
+      for (let i = 0; i < syl.length; i++) {
+        const t = i / SR;
+        const vib = line.mood === "scared" ? 1 + 0.05 * Math.sin(2 * Math.PI * 9 * t) : 1;
+        const glide = 1 + (k === line.syl - 1 ? (line.mood === "stern" ? -0.15 : 0.18) * (t / dur) : 0);
+        ph += (2 * Math.PI * base * vib * glide) / SR;
+        let v = 0;
+        for (let h = 0; h < nh; h++) v += w[h] * Math.sin((h + 1) * ph);
+        const env = Math.min(1, t / 0.012) * Math.min(1, (dur - t) / 0.035);
+        syl[i] = v * env;
+      }
+      // consonant onset on most syllables (t / k / s flavour)
+      if (rnd() < 0.7) {
+        const c = buf(0.018);
+        for (let i = 0; i < c.length; i++) c[i] = noise() * Math.exp((-i / SR) * 200);
+        highpass(c, 2500);
+        add(syl, c, 0, 0.6);
+      }
+      add(out, syl, at, line.who === "boss" ? 0.9 : 1);
+    }
+  }
+  writeWav("voice-golu.wav", out, { peak: 0.7 });
+}
+
+musicGolu();
+boing();
+poof();
+kaching();
+zap();
+slide();
+step();
+voiceGolu();

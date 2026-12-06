@@ -52,6 +52,14 @@ backlog, is in [SHORTS.md](SHORTS.md).** Check it before starting a new one so e
 | #03 "Aapki shaadi ka VIBE kya hai?" | `npm run render:short03` | `out/short03-vibe-check.mp4` + `out/short03-cover.png` (24 s, with music + SFX) |
 | #04 "Recruiter sirf 6 second deta hai" (ready resume profiles) | `npm run render:short04` | `out/short04-resume-paths.mp4` + `out/short04-cover.png` (28 s, with music + SFX) |
 
+## Long-form product walkthrough
+
+| Video | Render | Output |
+|---|---|---|
+| Full walkthrough with simulated UPI payment (LinkedIn + YouTube) | `npm run render:walkthrough` | `out/patra-walkthrough.mp4` (1920×1080, 113 s, music + SFX) + `out/walkthrough-thumbnail.jpg` |
+
+Storyboard, posting copy, YouTube chapters and a voice-over script: [WALKTHROUGH.md](WALKTHROUGH.md).
+
 Music and sound effects are original, synthesized by `scripts/make-audio.mjs` (`npm run audio`) into `public/audio/`.
 
 ### Short #02 posting kit

@@ -1,0 +1,17 @@
+{
+  "_": "Babble voice lines for Short #5 (Golu). Read by scripts/make-audio.mjs (voice-golu.wav) and by GoluSkit.tsx (lip-sync). at = frame @30fps, syl = syllables (5 frames each).",
+  "sylFrames": 5,
+  "lines": [
+    { "who": "boss", "at": 52, "syl": 6, "mood": "stern" },
+    { "who": "golu", "at": 90, "syl": 5, "mood": "scared" },
+    { "who": "golu", "at": 160, "syl": 4, "mood": "happy" },
+    { "who": "golu", "at": 226, "syl": 3, "mood": "proud" },
+    { "who": "golu", "at": 316, "syl": 3, "mood": "proud" },
+    { "who": "golu", "at": 406, "syl": 3, "mood": "proud" },
+    { "who": "golu", "at": 508, "syl": 4, "mood": "excited" },
+    { "who": "golu", "at": 640, "syl": 4, "mood": "excited" },
+    { "who": "boss", "at": 712, "syl": 5, "mood": "warm" },
+    { "who": "golu", "at": 742, "syl": 4, "mood": "excited" },
+    { "who": "golu", "at": 812, "syl": 5, "mood": "happy" }
+  ]
+}

@@ -49,7 +49,7 @@ export default function Home() {
             title={<>Designed to impress <span className="text-gradient">families & recruiters</span></>}
             sub="Handcrafted templates for Indian marriage biodata and modern resumes. Pick one to start, you can switch colours anytime."
           />
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {templates.map((t, i) => (
               <TemplateCard key={t.id} t={t} priority={i < 2} />
             ))}

@@ -1,6 +1,11 @@
 export type TemplateKind = "biodata" | "resume";
 
-export type TemplateId = "biodata-royal" | "biodata-lotus" | "resume-classic" | "resume-modern";
+export type TemplateId = "biodata-royal" | "biodata-lotus" | "resume-classic" | "resume-modern" | "resume-ai";
+
+/** Base download price (INR) for every standard template. */
+export const BASE_PRICE_INR = 5;
+/** Download price (INR) for premium templates. */
+export const PREMIUM_PRICE_INR = 29;
 
 export interface TemplateMeta {
   id: TemplateId;
@@ -10,6 +15,8 @@ export interface TemplateMeta {
   description: string;
   accents: string[];
   badge?: string;
+  /** Premium templates cost more and are highlighted across the site. */
+  premium?: boolean;
   /** Download price in INR. The server charges this amount (never trusts the client). */
   priceInr: number;
 }
@@ -17,7 +24,7 @@ export interface TemplateMeta {
 export const templates: TemplateMeta[] = [
   {
     id: "biodata-royal",
-    priceInr: 10,
+    priceInr: BASE_PRICE_INR,
     kind: "biodata",
     name: "Royal Heritage",
     tagline: "Traditional ornate border, gold accents",
@@ -28,7 +35,7 @@ export const templates: TemplateMeta[] = [
   },
   {
     id: "biodata-lotus",
-    priceInr: 20,
+    priceInr: BASE_PRICE_INR,
     kind: "biodata",
     name: "Lotus Modern",
     tagline: "Clean, modern & soft pastel",
@@ -39,7 +46,7 @@ export const templates: TemplateMeta[] = [
   },
   {
     id: "resume-classic",
-    priceInr: 50,
+    priceInr: BASE_PRICE_INR,
     kind: "resume",
     name: "Classic Professional",
     tagline: "ATS-friendly single column",
@@ -50,13 +57,25 @@ export const templates: TemplateMeta[] = [
   },
   {
     id: "resume-modern",
-    priceInr: 100,
+    priceInr: BASE_PRICE_INR,
     kind: "resume",
     name: "Modern Sidebar",
     tagline: "Bold sidebar with photo",
     description:
       "A stylish two-column resume with a coloured sidebar for contact details, skills and education. Stands out while staying easy to read.",
     accents: ["#0F3D5E", "#134E4A", "#312E81", "#7F1D1D", "#1F2937"],
+  },
+  {
+    id: "resume-ai",
+    priceInr: PREMIUM_PRICE_INR,
+    premium: true,
+    kind: "resume",
+    name: "AI Engineer Pro",
+    tagline: "Premium tech resume for AI / ML roles",
+    description:
+      "A premium resume built for AI, ML and GenAI engineers: a bold dark header with a neural-network motif, a highlighted tech-stack panel and impact-first experience. Still a single ATS-readable column.",
+    accents: ["#7C3AED", "#0891B2", "#2563EB", "#059669", "#DB2777"],
+    badge: "Premium",
   },
 ];
 
@@ -158,7 +177,7 @@ export interface ResumeData {
 
 export type DocumentPayload =
   | { templateId: "biodata-royal" | "biodata-lotus"; accent: string; data: BiodataData }
-  | { templateId: "resume-classic" | "resume-modern"; accent: string; data: ResumeData };
+  | { templateId: "resume-classic" | "resume-modern" | "resume-ai"; accent: string; data: ResumeData };
 
 export const splitList = (s: string, sep: "," | "\n") =>
   s

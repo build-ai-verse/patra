@@ -2,6 +2,7 @@ import type { DocumentPayload } from "@/lib/templates";
 import type { Prims } from "./prims";
 import { BiodataLotus } from "./BiodataLotus";
 import { BiodataRoyal } from "./BiodataRoyal";
+import { ResumeAI } from "./ResumeAI";
 import { ResumeClassic } from "./ResumeClassic";
 import { ResumeModern } from "./ResumeModern";
 
@@ -16,5 +17,7 @@ export function RenderDocument({ doc, P }: { doc: DocumentPayload; P: Prims }) {
       return <ResumeClassic doc={doc} P={P} />;
     case "resume-modern":
       return <ResumeModern doc={doc} P={P} />;
+    case "resume-ai":
+      return <ResumeAI doc={doc} P={P} />;
   }
 }

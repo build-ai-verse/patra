@@ -110,7 +110,7 @@ export function Pricing() {
               : "Design freely and preview for free. Pay only when you download, with no subscription."
           }
         />
-        <div className="mx-auto mt-12 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto mt-12 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {templates.map((t) => {
             const featured = t.id === "biodata-royal";
             return (

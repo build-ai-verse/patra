@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { ResumeData } from "@/lib/templates";
+import { usePathname, useRouter } from "next/navigation";
+import { getTemplate, type ResumeData } from "@/lib/templates";
+import { price } from "@/lib/pricing";
 import {
+  isPremiumPreset,
+  presetTemplate,
   resumeFields,
   resumeLevels,
   resumePresets,
@@ -17,8 +21,10 @@ const isActive = (p: ResumePreset, d: ResumeData) => p.data.name === d.name && p
 
 /** "Start from a ready profile": pick profession → level → specialisation and load a fully prefilled resume. */
 export function ResumePresetPicker({ data, onChange }: { data: ResumeData; onChange: (d: ResumeData) => void }) {
+  const router = useRouter();
+  const onPremium = usePathname().endsWith("/resume-ai");
   const current = resumePresets.find((p) => isActive(p, data));
-  const [field, setField] = useState<ResumeField>(current?.field ?? "software");
+  const [field, setField] = useState<ResumeField>(current?.field ?? (onPremium ? "ai" : "software"));
   const [level, setLevel] = useState<ResumeLevel>(current?.level ?? "entry");
   // Follow a profile loaded from outside (saved draft, ?preset= link) by adjusting state during render.
   const [seen, setSeen] = useState(current?.id);
@@ -31,6 +37,13 @@ export function ResumePresetPicker({ data, onChange }: { data: ResumeData; onCha
 
   function use(p: ResumePreset) {
     if (isActive(p, data)) return;
+    // Premium (AI Engineer) profiles open in the premium template.
+    if (isPremiumPreset(p) && !onPremium) {
+      const pro = getTemplate(presetTemplate(p))!;
+      if (confirm(`“${p.label}” is a Premium profile designed for the ${pro.name} template (${price(pro.priceInr)}). Open it there?`))
+        router.push(`/create/${pro.id}?preset=${p.id}`);
+      return;
+    }
     if (!confirm(`Replace your current details with the “${p.label} · ${level === "entry" ? "Entry level" : "Experienced"}” sample? You can edit everything after.`)) return;
     onChange(structuredClone(p.data));
   }
@@ -52,10 +65,13 @@ export function ResumePresetPicker({ data, onChange }: { data: ResumeData; onCha
       </p>
 
       <div className="flex flex-wrap gap-2">
-        <div className="flex rounded-full border border-cream-200 bg-white p-1" role="tablist" aria-label="Profession">
+        <div className="flex flex-wrap rounded-2xl border border-cream-200 bg-white p-1" role="tablist" aria-label="Profession">
           {resumeFields.map((f) => (
             <button key={f.id} type="button" role="tab" aria-selected={field === f.id} className={pill(field === f.id)} onClick={() => setField(f.id)}>
               {f.icon} {f.label}
+              {f.premium ? (
+                <span className="ml-1.5 rounded-full bg-gradient-to-r from-violet-600 to-cyan-500 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">Premium</span>
+              ) : null}
             </button>
           ))}
         </div>
@@ -87,7 +103,9 @@ export function ResumePresetPicker({ data, onChange }: { data: ResumeData; onCha
               </span>
               <span className="mt-1 text-sm font-semibold text-ink">{p.label}</span>
               <span className="mt-0.5 text-[11px] leading-snug text-ink-soft">{p.blurb}</span>
-              <span className={`mt-2 text-[11px] font-bold ${on ? "text-brand-700" : "text-brand-600"}`}>{on ? "✓ In use" : "Use this →"}</span>
+              <span className={`mt-2 text-[11px] font-bold ${on ? "text-brand-700" : "text-brand-600"}`}>
+                {on ? "✓ In use" : isPremiumPreset(p) && !onPremium ? "✨ Open in AI Engineer Pro →" : "Use this →"}
+              </span>
             </button>
           );
         })}

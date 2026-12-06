@@ -142,6 +142,7 @@ export function Editor({ templateId }: { templateId: TemplateId }) {
                   s.id === t.id ? "bg-brand-700 text-white shadow" : "text-ink-soft hover:text-brand-700"
                 }`}
               >
+                {s.premium ? "✨ " : ""}
                 {s.name}
               </Link>
             ))}

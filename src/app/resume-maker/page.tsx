@@ -3,7 +3,7 @@ import Link from "next/link";
 import { KindLanding } from "@/components/site/KindLanding";
 import { getTemplate } from "@/lib/templates";
 import { FREE, fromPrice } from "@/lib/pricing";
-import { resumeFields, resumePresets } from "@/lib/resume-presets";
+import { presetTemplate, resumeFields, resumePresets } from "@/lib/resume-presets";
 
 export const metadata: Metadata = {
   title: `Resume Maker India - ATS-Friendly Resume Templates (PDF ${fromPrice("resume")})`,
@@ -80,13 +80,13 @@ export default function ResumeMakerPage() {
           <ul>
             {resumeFields.map((f) => (
               <li key={f.id}>
-                <strong>{f.label}</strong>:{" "}
+                <strong>{f.label}{f.premium ? " (Premium)" : ""}</strong>:{" "}
                 {resumePresets
                   .filter((p) => p.field === f.id)
                   .map((p, i) => (
                     <span key={p.id}>
                       {i ? " · " : ""}
-                      <Link href={`/create/resume-classic?preset=${p.id}`}>
+                      <Link href={`/create/${presetTemplate(p)}?preset=${p.id}`}>
                         {p.label} ({p.level === "entry" ? "entry level" : "experienced"})
                       </Link>
                     </span>

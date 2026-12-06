@@ -13,7 +13,9 @@
     "audio": "node scripts/make-audio.mjs",
     "render:short02": "remotion render src/index.ts Short02Mistakes out/short02-biodata-mistakes.mp4 --codec=h264 --crf=18 && remotion still src/index.ts Short02Mistakes out/short02-cover.png --frame=75",
     "render:short03": "remotion render src/index.ts Short03Vibes out/short03-vibe-check.mp4 --codec=h264 --crf=18 && remotion still src/index.ts Short03Vibes out/short03-cover.png --frame=480",
-    "render:short04": "remotion render src/index.ts Short04ResumePaths out/short04-resume-paths.mp4 --codec=h264 --crf=18 && remotion still src/index.ts Short04ResumePaths out/short04-cover.png --frame=250"
+    "render:short04": "remotion render src/index.ts Short04ResumePaths out/short04-resume-paths.mp4 --codec=h264 --crf=18 && remotion still src/index.ts Short04ResumePaths out/short04-cover.png --frame=250",
+    "render:short05": "remotion render src/index.ts Short05Golu out/short05-golu-skit.mp4 --codec=h264 --crf=18 && remotion still src/index.ts Short05Golu out/short05-cover.png --frame=520",
+    "render:walkthrough": "remotion render src/index.ts Walkthrough out/patra-walkthrough.mp4 --codec=h264 --crf=18 && remotion still src/index.ts WalkthroughThumb out/walkthrough-thumbnail.jpg --image-format=jpeg --jpeg-quality=92"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.545",

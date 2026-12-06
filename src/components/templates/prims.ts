@@ -58,8 +58,9 @@ export const lines = (s: string) =>
     .map((x) => x.replace(/^[-•*]\s*/, "").trim())
     .filter(Boolean);
 
+/** Comma / newline separated items; commas inside brackets stay ("PLC (Siemens, Allen-Bradley)" is one item). */
 export const list = (s: string) =>
   s
-    .split(/[,\n]/)
+    .split(/\n|,(?![^(]*\))/)
     .map((x) => x.trim())
     .filter(Boolean);

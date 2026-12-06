@@ -18,6 +18,15 @@ brings a new format, a new hook and a new feature, not a re-cut of the last one.
 | 02 | `Short02Mistakes` | Listicle / tips ("3 galtiyan") | "Biodata bhejne se pehle RUKO ✋" | Photo slot, kundli/birth fields, family section, divine symbols (Ganesh, Radha Krishna, Shiv Parvati, Vishnu Lakshmi) | Original synth "desi groove" + SFX (whoosh, buzzer, correct, ticks, temple bell) | 2026-11-26 | Rendered, not posted |
 | 03 | `Short03Vibes` | Vibe check / pick-your-aesthetic (comment your number) | "Aapki shaadi ka VIBE kya hai? 🤔" | 5 Royal accent colours, each in an animated themed world (Shahi Mahal, Chandni Raat, Mehendi Morning, Diyon ki Roshni, Sangeet Night) + Lotus teaser | Original synth "santoor pop" 96 BPM (1 bar = 1 scene) + new shimmer SFX | 2026-11-29 | Rendered, not posted |
 | 04 | `Short04ResumePaths` | Choose-your-path flowchart + recruiter 6-second test | "Recruiter sirf 6 SECOND deta hai 👀" | NEW ready resume profiles: Software Engineer (Python / Java / UI, all with AI) + Accounting, each Entry & Experienced; ATS 100/100 stamp; Classic + Modern Sidebar | Original synth "lo-fi career beat" 80 BPM (1 bar = 1 scene) + new stamp SFX | 2026-11-29 | Rendered, not posted |
+| 05 | `Short05Golu` | Cartoon skit with an original rigged 2D character ("Golu"): walk-in → panic → costume-change transformations | "Kal INTERVIEW hai 😎" → "…aur RESUME? 😱" | NEW ready profiles: ITI Electrician, Electrical Engineer, B.Com (each Student + Professional); NEW Premium AI Engineer category + AI Engineer Pro template (₹29); ₹5 base price (+ launch-offer FREE sticker while `LAUNCH_OFFER`) | Original synth "electro-desi bounce" 120 BPM (costume change on a beat) + babble voice with lip-sync (`voice-golu.wav`, timings in `src/shorts/golu-voice.json`) + new SFX: boing, poof, zap, ka-ching, slide whistle, footsteps | 2026-12-06 | Rendered, not posted |
+
+## Long-form
+
+| Composition | Format | Hook | Features shown | Audio | Made | Status |
+|---|---|---|---|---|---|---|
+| `Walkthrough` (16:9, 113 s) | Full product walkthrough with simulated UPI payment, fictional personas. Kit: [WALKTHROUGH.md](WALKTHROUGH.md) | "Every Indian family needs a marriage biodata… yet most still fight with Word for hours." | Everything: templates, live typing, photo, symbols, colours, Hindi, checkout → UPI → PDF + email, resume presets, ATS score, Modern Sidebar | Original synth "walkthrough" 120 BPM (tension → release on payment success) + click/typing/notify/pay-success SFX | 2026-11-29 | Rendered, not posted |
+
+Shorts can be cut from it: the payment-success moment (0:48-1:12) and the Hindi toggle (0:36-0:48) work as standalone vertical clips.
 
 ## Idea backlog
 
@@ -37,6 +46,7 @@ Pick from here, then move the row up into the table above when it's made.
 | CA / Accountant resume | POV / day-in-life captions | "POV: CA Inter ho aur pehli job chahiye 🧾" | Accounting Entry + Experienced profiles, GST/Tally keywords |
 | Recruiter reacts | Fake-chat / DM style (WhatsApp-like bubbles) | "HR ne 10 second mein reply kiya 😳" | Ready profile + ATS checker |
 | Job description match | Before/after keyword % | "JD paste karo, missing keywords dekho 🎯" | ATS checker JD keyword match |
+| Golu returns (character series) | Recurring mascot skits | "Golu ka pehla din office mein 😅" | Reuse the Golu rig: ATS checker, biodata for his sister, JD keyword match |
 | Myth vs Fact: biodata | Myth/fact cards | "Myth: biodata mein sirf naam-pata chahiye ❌" | Full sections, photo, kundli |
 | Print-ready PDF unboxing | Phone → printer | "WhatsApp pe bhejo ya print karo, dono perfect 🖨️" | Instant PDF + email copy |
 

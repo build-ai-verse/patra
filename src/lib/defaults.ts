@@ -1,6 +1,7 @@
 import type { BiodataData, DocumentPayload, ResumeData, TemplateId } from "./templates";
 import { getTemplate } from "./templates";
 import { sampleBiodataHi } from "./hindi";
+import { getResumePreset } from "./resume-presets";
 
 let counter = 0;
 export const uid = (p = "f") => `${p}${Date.now().toString(36)}${(counter++).toString(36)}`;
@@ -121,9 +122,10 @@ export function defaultPayload(templateId: TemplateId): DocumentPayload {
     };
   }
   return {
-    templateId: templateId as "resume-classic" | "resume-modern",
+    templateId: templateId as "resume-classic" | "resume-modern" | "resume-ai",
     accent,
-    data: structuredClone(sampleResume),
+    // The premium AI template opens with the AI Engineer sample so its design makes sense at first glance.
+    data: structuredClone(templateId === "resume-ai" ? getResumePreset("ai-genai-experienced")!.data : sampleResume),
   };
 }
 
